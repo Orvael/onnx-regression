@@ -1,0 +1,23 @@
+<!doctype html>
+<!-- WIB 2026-12-01 10:15 -->
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exam Score Predictor</title>
+<body style="font:18px system-ui;max-width:420px;margin:40px auto;padding:0 16px">
+<h1>Exam Score Predictor</h1>
+<p><label>Study hours <input id="h" type="number" step="0.5" value="3.5"></label></p>
+<button id="b" disabled>Predict</button>
+<p id="out">Loading model...</p>
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
+<script>
+ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/";
+const out = document.getElementById("out"), b = document.getElementById("b"), h = document.getElementById("h");
+ort.InferenceSession.create("linear_regression.onnx").then(session => {
+  b.onclick = async () => {
+    const hours = h.valueAsNumber;
+    if (!Number.isFinite(hours)) { out.textContent = "Enter a number."; return; }
+    const r = await session.run({ input: new ort.Tensor("float32", [hours], [1, 1]) });
+    out.textContent = "Predicted score: " + r[session.outputNames[0]].data[0].toFixed(1);
+  };
+  b.disabled = false; b.click();
+}).catch(e => out.textContent = "Model failed to load: " + e.message);
+</script>
