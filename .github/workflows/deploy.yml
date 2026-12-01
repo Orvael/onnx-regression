@@ -10,7 +10,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: pip install scikit-learn skl2onnx onnxruntime
+      - run: pip install scikit-learn onnx onnxruntime
       - run: python train.py
       - run: mkdir site && cp index.html linear_regression.onnx site/ && for f in ort.wasm.min.js ort-wasm-simd-threaded.mjs ort-wasm-simd-threaded.wasm; do curl -fsSL "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/$f" -o "site/$f"; done
       - uses: actions/upload-pages-artifact@v3
